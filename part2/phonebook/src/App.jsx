@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
 import Filter from './components/Filter';
 import PersonForm from './components/PersonForm';
 import Persons from './components/Persons';
+import namesService from './services/names';
 
 const App = () => {
     const [persons, setPersons] = useState([]);
@@ -11,9 +11,9 @@ const App = () => {
     const [filteredValue, setFilteredValue] = useState('');
 
     useEffect(() => {
-        axios.get('http://localhost:3001/persons')
-            .then(response => {
-                setPersons(response.data);
+        namesService.getAll()
+            .then(allNames => {
+                setPersons(allNames);
             })
     }, []);
 
@@ -29,13 +29,33 @@ const App = () => {
             number: newNumber,
         }
         if (persons.every(person => person.name !== nameObject.name)) {
-            setPersons(persons.concat(nameObject));
+            namesService.create(nameObject)
+                .then(newPhonebookEntry => setPersons(persons.concat(newPhonebookEntry)));
         } else {
-            alert(`${nameObject.name} is already added to the phonebook`);
+            updateNumber(nameObject);
         }
 
-        setNewName('');
-        setNewNumber('');
+        setNewName('Add name here...');
+        setNewNumber('Add number here...');
+    }
+
+    const updateNumber = nameObject => {
+        if (window.confirm(`${nameObject.name} is already added to the phonebook, replace the old number with a new one?`)) {
+            const name = persons.find(p => p.name === nameObject.name);
+            const updatedNumberObject = { ...name, number: newNumber }
+
+            namesService.update(updatedNumberObject)
+                .then(returnedNewNumber => {
+                    setPersons(persons.map(person => person.name === nameObject.name ? returnedNewNumber : person))                    
+                })
+        }
+    }
+
+    const removePhonebookEntry = (name, id) => {
+        if (window.confirm(`Delete ${name}?`)) {
+            namesService.remove(id);
+            setPersons(persons.filter(person => person.id !== id));
+        }
     }
 
     const handleNumberChange = (event) => setNewNumber(event.target.value);
@@ -57,7 +77,11 @@ const App = () => {
                 newNumberValue={newNumber}
             />
             <h2>Numbers</h2>
-            <Persons personsList={peopleToShow} />
+            <ul>
+                {peopleToShow.map(person =>
+                    <Persons key={person.id} name={person.name} number={person.number} removeName={() => removePhonebookEntry(person.name, person.id)} />
+                )}
+            </ul>
         </div>
     )
 }

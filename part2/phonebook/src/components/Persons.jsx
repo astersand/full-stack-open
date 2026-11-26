@@ -1,3 +1,3 @@
-const Persons = (props) => <div>{props.personsList.map(person => <p key={person.name}>{person.name} - {person.number}</p>)}</div>
+const Persons = (props) => <div><p>{props.name} - {props.number}<button onClick={props.removeName}>Delete</button></p></div>
 
 export default Persons;
