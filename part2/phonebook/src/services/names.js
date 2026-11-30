@@ -12,7 +12,7 @@ const create = newPhonebookEntry => {
 }
 
 const remove = (id) => {
-    axios.delete(`${baseUrl}/${id}`);
+    return axios.delete(`${baseUrl}/${id}`);
 }
 
 const update = (updatedNumberObject) => {
